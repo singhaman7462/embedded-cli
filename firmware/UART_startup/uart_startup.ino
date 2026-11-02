@@ -83,6 +83,9 @@ void loop()
 
 
 void tokenize(String command){
+      // Serial.print("Command :" );
+      // Serial.println(command); // debugging to check the echo command
+
       tokenCount=0;
       String currentString="";
       for(int i=0;i<command.length();i++){
@@ -95,7 +98,7 @@ void tokenize(String command){
             currentString="";
         }
       }
-      tokens[tokenCount]=currentString;  // Entering the last string to tokens
+      tokens[tokenCount++]=currentString;  // Entering the last string to tokens
 
       //Checking all the tokens for Debugging
       // for(int i=0;i<=tokenCount;i++){
@@ -119,10 +122,19 @@ void processCommand(String tokens[])
     Serial.println("Available Commands: ");
     Serial.println("help");
     Serial.println("version");
+    Serial.println("echo");
   }
   else if (command == "version")
   {
     Serial.println("1.0.0");
+  }
+  else if(command == "echo"){
+    // Serial.println(tokenCount); // To check the total tokens in case of echo
+    for(int i=1;i<tokenCount;i++){
+      Serial.print(tokens[i]);
+      Serial.print(" ");
+    }
+    Serial.println();
   }
   else
   {
@@ -136,5 +148,3 @@ void handleBufferOverflow()
   Serial.println("Error : Maximum command length exceeded");
   Serial.print("\nCLI> ");
 }
-
-
