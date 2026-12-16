@@ -7,9 +7,9 @@ void tokenize(String);
 String userInput = "";
 const char BACKSPACE_KEY = 127;
 const size_t MAX_COMMAND_LENGTH = 64;
-const size_t MAX_TOKENS=10;
+const size_t MAX_TOKENS = 10;
 String tokens[MAX_TOKENS];
-size_t tokenCount=0;
+size_t tokenCount = 0;
 
 void setup()
 {
@@ -57,7 +57,7 @@ void loop()
           if (userInput.length() == MAX_COMMAND_LENGTH)
           {
             handleBufferOverflow();
-            userInput="";
+            userInput = "";
           }
           else
           {
@@ -80,43 +80,55 @@ void loop()
   // delay(5000); // this speeds up the simulation // Not needed after we use the Carriage return Condition
 }
 
+void tokenize(String command)
+{
+  // Serial.print("Command :" );
+  // Serial.println(command); // debugging to check the echo command
 
-
-void tokenize(String command){
-      // Serial.print("Command :" );
-      // Serial.println(command); // debugging to check the echo command
-
-      tokenCount=0;
-      String currentString="";
-      for(int i=0;i<command.length();i++){
-        char currentCharacter=command[i];
-        if(currentCharacter!=' '){
-             currentString+=currentCharacter;
-        }
-        else{
-            tokens[tokenCount++]=currentString;
-            currentString="";
-        }
+  tokenCount = 0;
+  String currentString = "";
+  for (int i = 0; i < command.length(); i++)
+  {
+    char currentCharacter = command[i];
+    if (currentCharacter != ' ')
+    {
+      currentString += currentCharacter;
+    }
+    else
+    {
+      if (currentString != "")
+      {
+        tokens[tokenCount++] = currentString;
       }
-      tokens[tokenCount++]=currentString;  // Entering the last string to tokens
 
-      //Checking all the tokens for Debugging
-      // for(int i=0;i<=tokenCount;i++){
-      //   Serial.println(tokens[i]);
-      // } 
+      currentString = "";
+    }
+  }
 
-      //Checking to know what happens when an empty command is given
-      // Serial.println(tokenCount+1);
-      // Serial.println(tokens[0].length());
+  // Entering the last string to tokens if it exists
+   if (currentString != ""){
+       tokens[tokenCount++] = currentString;
+   }
+   
+  // Serial.println(tokenCount);           // Debugging how many tokens are there
+
+  // Checking all the tokens for Debugging
+  //  for(int i=0;i<=tokenCount;i++){
+  //    Serial.println(tokens[i]);
+  //  }
+
+  // Checking to know what happens when an empty command is given
+  //  Serial.println(tokenCount+1);
+  //  Serial.println(tokens[0].length());
 }
 
 void processCommand(String tokens[])
 {
-  String command=tokens[0];
-  if (command.isEmpty()) // Handling the Empty commands
+  if (tokenCount < 1)
   {
     return;
   }
+  String command = tokens[0];
   if (command == "help")
   {
     Serial.println("Available Commands: ");
@@ -128,9 +140,11 @@ void processCommand(String tokens[])
   {
     Serial.println("1.0.0");
   }
-  else if(command == "echo"){
+  else if (command == "echo")
+  {
     // Serial.println(tokenCount); // To check the total tokens in case of echo
-    for(int i=1;i<tokenCount;i++){
+    for (int i = 1; i < tokenCount; i++)
+    {
       Serial.print(tokens[i]);
       Serial.print(" ");
     }
