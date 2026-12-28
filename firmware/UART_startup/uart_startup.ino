@@ -1,7 +1,7 @@
 // put function declarations here:
 void processCommand(String tokens[]);
 void handleBufferOverflow();
-void tokenize(String);
+bool tokenize(String);
 
 // Global Variables
 String userInput = "";
@@ -69,8 +69,12 @@ void loop()
       else
       {
         Serial.println(); // To print the result from a new line
-        tokenize(userInput);
+        if(tokenize(userInput)){
         processCommand(tokens);
+        }
+        else{
+          Serial.print(" Command exceeded Word limit");
+        }
         userInput = "";
         Serial.print("\nCLI> ");
       }
@@ -80,7 +84,7 @@ void loop()
   // delay(5000); // this speeds up the simulation // Not needed after we use the Carriage return Condition
 }
 
-void tokenize(String command)
+bool tokenize(String command)
 {
   // Serial.print("Command :" );
   // Serial.println(command); // debugging to check the echo command
@@ -97,8 +101,16 @@ void tokenize(String command)
     else
     {
       if (currentString != "")
+
       {
-        tokens[tokenCount++] = currentString;
+        if (tokenCount < MAX_TOKENS)
+        {
+          tokens[tokenCount++] = currentString;
+        }
+        else
+        {
+          return false;
+        }
       }
 
       currentString = "";
@@ -106,20 +118,20 @@ void tokenize(String command)
   }
 
   // Entering the last string to tokens if it exists
-   if (currentString != ""){
-       tokens[tokenCount++] = currentString;
-   }
-   
-  // Serial.println(tokenCount);           // Debugging how many tokens are there
+  if (currentString != "")
+  {
 
-  // Checking all the tokens for Debugging
-  //  for(int i=0;i<=tokenCount;i++){
-  //    Serial.println(tokens[i]);
-  //  }
+    if (tokenCount < MAX_TOKENS)
+    {
+      tokens[tokenCount++] = currentString;
+    }
+    else
+    {
+      return false;
+    }
+  }
 
-  // Checking to know what happens when an empty command is given
-  //  Serial.println(tokenCount+1);
-  //  Serial.println(tokens[0].length());
+return true;
 }
 
 void processCommand(String tokens[])
