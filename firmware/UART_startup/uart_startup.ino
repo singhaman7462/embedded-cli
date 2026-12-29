@@ -73,7 +73,7 @@ void loop()
         processCommand(tokens);
         }
         else{
-          Serial.print(" Command exceeded Word limit");
+          Serial.println("Command exceeded Word limit");
         }
         userInput = "";
         Serial.print("\nCLI> ");
