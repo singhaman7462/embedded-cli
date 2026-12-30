@@ -1,6 +1,6 @@
 // put function declarations here:
 void processCommand(String tokens[]);
-void handleBufferOverflow();
+// void handleBufferOverflow();
 bool tokenize(String);
 
 // Global Variables
@@ -10,6 +10,8 @@ const size_t MAX_COMMAND_LENGTH = 64;
 const size_t MAX_TOKENS = 10;
 String tokens[MAX_TOKENS];
 size_t tokenCount = 0;
+
+int inputCount = 0;
 
 void setup()
 {
@@ -45,37 +47,44 @@ void loop()
           {
             int lastIndex = userInput.length() - 1;
             // Buffer Handling for the Backspace
-            userInput.remove(lastIndex);
+            if (inputCount <= MAX_COMMAND_LENGTH)
+            {
+              userInput.remove(lastIndex);
+            }
             // Echo Handling for the Backspace
             Serial.print('\b');
             Serial.print(' ');
             Serial.print('\b');
+            inputCount--;
           }
         }
         else
         {
-          if (userInput.length() == MAX_COMMAND_LENGTH)
-          {
-            handleBufferOverflow();
-            userInput = "";
-          }
-          else
+          if (inputCount < MAX_COMMAND_LENGTH)
           {
             userInput += currentCharacter;
-            Serial.print(currentCharacter); //  handling the echo of each character
           }
+          inputCount++;
+          Serial.print(currentCharacter);
         }
       }
       else
       {
         Serial.println(); // To print the result from a new line
-        if(tokenize(userInput)){
-        processCommand(tokens);
+        if (inputCount > MAX_COMMAND_LENGTH)
+        {
+          Serial.println("Error : Maximum command length exceeded");
         }
-        else{
+        else if (tokenize(userInput))
+        {
+          processCommand(tokens);
+        }
+        else
+        {
           Serial.println("Command exceeded Word limit");
         }
         userInput = "";
+        inputCount=0;
         Serial.print("\nCLI> ");
       }
     }
@@ -83,6 +92,8 @@ void loop()
 
   // delay(5000); // this speeds up the simulation // Not needed after we use the Carriage return Condition
 }
+
+// Utility Functions
 
 bool tokenize(String command)
 {
@@ -131,7 +142,7 @@ bool tokenize(String command)
     }
   }
 
-return true;
+  return true;
 }
 
 void processCommand(String tokens[])
@@ -168,9 +179,9 @@ void processCommand(String tokens[])
   }
 }
 
-void handleBufferOverflow()
-{
-  Serial.println();
-  Serial.println("Error : Maximum command length exceeded");
-  Serial.print("\nCLI> ");
-}
+// void handleBufferOverflow()
+// {
+//   Serial.println();
+//   Serial.println("Error : Maximum command length exceeded");
+//   Serial.print("\nCLI> ");
+// }
